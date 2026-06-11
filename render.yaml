@@ -1,0 +1,33 @@
+# Render.com deployment configuration
+# Deploy server and client as separate services
+
+services:
+  # Backend API + Socket.IO server
+  - type: web
+    name: uno-online-server
+    env: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        fromService:
+          name: uno-online-client
+          type: web
+          property: host
+
+  # Frontend React app (static site)
+  - type: web
+    name: uno-online-client
+    env: static
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    envVars:
+      - key: REACT_APP_SERVER_URL
+        fromService:
+          name: uno-online-server
+          type: web
+          property: host
